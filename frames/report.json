@@ -1,0 +1,28 @@
+{
+  "src": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\opencode\\story_sample.mp4",
+  "size_mb": 0.58,
+  "duration_s": 37.34,
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "r_frame_rate": "25/1",
+    "nb_frames": "929"
+  },
+  "audio": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "aac",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    ]
+  },
+  "frames": [
+    "C:\\Users\\Administrator\\Documents\\Default Project\\promo\\story-videos\\frames\\story_00.png",
+    "C:\\Users\\Administrator\\Documents\\Default Project\\promo\\story-videos\\frames\\story_01.png",
+    "C:\\Users\\Administrator\\Documents\\Default Project\\promo\\story-videos\\frames\\story_02.png",
+    "C:\\Users\\Administrator\\Documents\\Default Project\\promo\\story-videos\\frames\\story_03.png"
+  ]
+}
