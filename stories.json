@@ -11,7 +11,7 @@
       { "art": "sad", "ar": "طلع القطار وسبقني بثانية. ضاع يوم كامل.", "en": "It left one second early. A whole day gone." },
       { "art": "phone", "ar": "صاحبي نصحني بتطبيق يعطي المواعيد الحقيقية وينبّه قبل المحطة.", "en": "A friend gave me an app with real times and stop alerts." },
       { "art": "calm", "ar": "توا نعرف متى نخرج، ونوصل في وقته. بلا ضغط.", "en": "Now I know when to leave and I arrive on time. No stress." },
-      { "art": "qr", "ar": "وين راه تران — مجاني على Android، الجزائر فقط.", "en": "Winrah - free on Android, Algeria only." }
+      { "art": "qr", "ar": "وين راه تران - مجاني على Android، الجزائر فقط.", "en": "Winrah - free on Android, Algeria only." }
     ]
   },
   "phonefortress": {
@@ -26,7 +26,7 @@
       { "art": "sad", "en": "Everything I had on that phone was open to a stranger.", "ar": "كل شيء في التليفون كان مفتوح لواحد غريب." },
       { "art": "calm", "en": "Now a pickup alarm fires and the front camera saves a photo before unlock.", "ar": "توا يطلع إنذار، والكاميرا الأمامية تحفظ صورة قبل فتح القفل." },
       { "art": "calm", "en": "One setting. Sleep without wondering.", "ar": "إعداد واحد، ونرقد بلا وسواس." },
-      { "art": "qr", "en": "Phone Fortress - free on Android.", "ar": "فون فورترس — مجاني على Android." }
+      { "art": "qr", "en": "Phone Fortress - free on Android.", "ar": "فون فورترس - مجاني على Android." }
     ]
   },
   "pulse": {
@@ -41,7 +41,7 @@
       { "art": "sad", "en": "A number with no reason is not a diagnosis. It is noise.", "ar": "رقم بلا سبب ماشي تشخيص، هو غير ضجيج." },
       { "art": "phone", "en": "So I started logging energy next to mood, plus one line of context.", "ar": "بديت نسجّل الطاقة مع المزاج، وزيد سطر واحد للسياق." },
       { "art": "calm", "en": "The 2 out of 10 was always at 9 PM after work. Now I can see it.", "ar": "الـ٢ من ١٠ كان دائماً ٩ ليلاً بعد الخدمة. توا نشوفها." },
-      { "art": "qr", "en": "Pulse - free on Android, no account.", "ar": "بَلس — مجاني على Android، بلا حساب." }
+      { "art": "qr", "en": "Pulse - free on Android, no account.", "ar": "بَلس - مجاني على Android، بلا حساب." }
     ]
   },
   "privatediary": {
@@ -56,7 +56,7 @@
       { "art": "board", "en": "I thought a diary app was just a text box.", "ar": "كنت نظن تطبيق مذكرة هو غير مربع كتابة." },
       { "art": "phone", "en": "Now: offline entries, PIN lock, PDF export, one backup file outside the phone.", "ar": "توا: كتابة بلا إنترنت، قفل PIN، تصدير PDF، وملف نسخة احتياطية خارج التليفون." },
       { "art": "calm", "en": "Write daily. Back up weekly. That is the whole system.", "ar": "اكتب كل يوم. خذ نسخة كل أسبوع. هذا هو النظام كامل." },
-      { "art": "qr", "en": "Private Diary - free on Android, no account.", "ar": "برايفت دايري — مجاني على Android، بلا حساب." }
+      { "art": "qr", "en": "Private Diary - free on Android, no account.", "ar": "برايفت دايري - مجاني على Android، بلا حساب." }
     ]
   },
   "trailmark": {
@@ -71,7 +71,7 @@
       { "art": "sad", "en": "I walked back the wrong way for forty minutes.", "ar": "رجعت في الطريق الغالط أربعين دقيقة." },
       { "art": "phone", "en": "Now the map and my GPX track are downloaded before I leave.", "ar": "توا ننزّل الخريطة ومسار GPX قبل ما نخرج." },
       { "art": "calm", "en": "No signal needed. Just the trail and me.", "ar": "بلا شبكة. غير المسار وأنا." },
-      { "art": "qr", "en": "Trailmark - offline maps for Android.", "ar": "تريلمارك — خرائط بلا إنترنت على Android." }
+      { "art": "qr", "en": "Trailmark - offline maps for Android.", "ar": "تريلمارك - خرائط بلا إنترنت على Android." }
     ]
   },
   "companion": {
@@ -86,7 +86,7 @@
       { "art": "sad", "en": "Buyers ask for records months later. Guessing is not an answer.", "ar": "المشترين يسألو على السجلات بعد شهور. التخمين ماشي جواب." },
       { "art": "phone", "en": "Now every weight, every mating, every puppy card lives in one place.", "ar": "توا كل وزن، كل تزويج، وكل بطاقة جرو في مكان واحد." },
       { "art": "calm", "en": "One tap exports the whole litter history.", "ar": "نقرة واحدة تصدّر تاريخ الدفعة كامل." },
-      { "art": "qr", "en": "Companion: Breeder Records - free on Android.", "ar": "كومبانيون — سجلات المربّي، مجاني على Android." }
+      { "art": "qr", "en": "Companion: Breeder Records - free on Android.", "ar": "كومبانيون - سجلات المربّي، مجاني على Android." }
     ]
   }
 }

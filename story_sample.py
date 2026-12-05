@@ -118,27 +118,47 @@ def _shape_fallback(s):
     return get_display(arabic_reshaper.reshape(s))
 
 
-LATIN_RE = re.compile(r"[A-Za-z0-9@#&%$]")
+ARABIC_RANGES = (
+    (0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF),
+    (0xFB50, 0xFDFF), (0xFE70, 0xFEFF),
+)
+
+
+def char_class(ch):
+    """'ar' | 'la' | 'neu' for one character.
+
+    'neu' (spaces, hyphens, em dashes, dots, digits-punctuation) is drawn with
+    the Latin font, which is guaranteed to carry those glyphs — the Arabic
+    Noto subset does not, and that is what produced tofu boxes.
+    """
+    cp = ord(ch)
+    for lo, hi in ARABIC_RANGES:
+        if lo <= cp <= hi:
+            return "ar"
+    if ch.isascii() and (ch.isalnum() or ch in "@#&%$"):
+        return "la"
+    if ch.isspace():
+        return "neu"
+    if ch.isalnum():
+        return "la"
+    return "neu"
 
 
 def split_runs(text):
-    """Split a line into [(chunk, is_arabic)] preserving order.
-
-    Needed because the Arabic font (Noto Sans Arabic) has no Latin glyphs:
-    drawing "Android" with it produces tofu boxes.
-    """
+    """Split a line into [(chunk, cls)] at every script boundary."""
     runs = []
-    for word in text.split(" "):
-        is_ar = not LATIN_RE.search(word)
-        if runs and runs[-1][1] == is_ar:
-            runs[-1][0] += " " + word
+    for ch in text:
+        c = char_class(ch)
+        if runs and runs[-1][1] == c:
+            runs[-1][0] += ch
         else:
-            runs.append([word, is_ar])
-    return [(t, a) for t, a in runs]
+            runs.append([ch, c])
+    # merge whitespace-only runs into their neighbours to avoid stray gaps
+    return [(t, c) for t, c in runs if t]
 
 
-def _seg_width(draw, text, is_ar):
-    if is_ar:
+def _seg_width(draw, text, cls):
+    if cls == "ar":
         if HAS_RAQM:
             return draw.textlength(text, font=AR_FONT, direction="rtl",
                                    language="ar")
@@ -147,29 +167,33 @@ def _seg_width(draw, text, is_ar):
 
 
 def line_width(draw, text):
-    return sum(_seg_width(draw, t, a) for t, a in split_runs(text))
+    return sum(_seg_width(draw, t, c) for t, c in split_runs(text))
+
+
+def _draw_run(draw, x, y, chunk, cls, fill):
+    """Draw one run ending at x (right-aligned), return its advance width."""
+    if cls == "ar" and chunk.strip():
+        if HAS_RAQM:
+            draw.text((x, y), chunk, font=AR_FONT, fill=fill,
+                      anchor="rm", direction="rtl", language="ar")
+        else:
+            draw.text((x, y), _shape_fallback(chunk), font=AR_FONT,
+                      fill=fill, anchor="rm")
+    elif chunk.strip():
+        draw.text((x, y), chunk, font=LAT_FONT, fill=fill, anchor="rm")
+    # whitespace runs are drawn as a space so gaps survive between scripts
+    if not chunk.strip():
+        draw.text((x, y), " ", font=LAT_FONT, fill=fill, anchor="rm")
 
 
 def draw_mixed(draw, y, text, fill, anchor_right=None):
-    """Draw one line, mixing Arabic (AR_FONT) and Latin (LAT_FONT).
-
-    Rendered right-to-left from a starting x, since the Arabic line is the
-    logical-first segment and belongs on the right edge.
-    """
+    """Draw one line, choosing a font per script run."""
     segs = split_runs(text)
-    total = sum(_seg_width(draw, t, a) for t, a in segs)
+    total = sum(_seg_width(draw, t, c) for t, c in segs)
     x = (anchor_right if anchor_right is not None else W // 2 + total / 2)
-    for chunk, is_ar in segs:
-        w = _seg_width(draw, chunk, is_ar)
-        if is_ar:
-            if HAS_RAQM:
-                draw.text((x, y), chunk, font=AR_FONT, fill=fill,
-                          anchor="rm", direction="rtl", language="ar")
-            else:
-                draw.text((x, y), _shape_fallback(chunk), font=AR_FONT,
-                          fill=fill, anchor="rm")
-        else:
-            draw.text((x, y), chunk, font=LAT_FONT, fill=fill, anchor="rm")
+    for chunk, cls in segs:
+        w = _seg_width(draw, chunk, cls)
+        _draw_run(draw, x, y, chunk, cls, fill)
         x -= w
 
 
@@ -403,7 +427,7 @@ def build_app(key, cfg):
     with open(lst, "w") as fh:
         for s in segs:
             fh.write(f"file '{os.path.basename(s)}'\n")
-    outfile = os.path.join(outdir, "story.mp4")
+    outfile = os.path.join(outdir, f"{key}_story.mp4")
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
          "-i", lst, "-c", "copy", "-movflags", "+faststart", outfile],

@@ -45,20 +45,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ls -laR out/*.mp4 out/*/story.mp4 2>/dev/null || ls -laR out
           TAG="samples"
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          FILES=$(find out -name 'story*.mp4' -o -name 'story.mp4' | tr '\n' ' ')
+          # each app's output is out/<key>/<key>_story.mp4; sample is out/story_sample.mp4
+          FILES=$(find out -name '*_story.mp4' -o -name 'story_sample.mp4' | sort | tr '\n' ' ')
           echo "publishing: $FILES"
           gh release create "$TAG" $FILES \
             --title "Story video samples" \
-            --notes "Built $(date -u +%FT%TZ) · commit ${{ github.sha }} · app=$APP"
+            --notes "Built $(date -u +%FT%TZ) · commit ${{ github.sha }}"
       - name: Summary
         run: |
           {
             echo "### Story videos ready"
             echo "https://github.com/${{ github.repository }}/releases/tag/samples"
-            find out -name '*.mp4' -exec ffprobe -v error \
+            find out -name '*.mp4' ! -name 'seg*' -exec ffprobe -v error \
               -show_entries format=filename,duration,size \
               -of csv=p=0 {} \;
           } >> $GITHUB_STEP_SUMMARY
