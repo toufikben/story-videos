@@ -1,0 +1,92 @@
+{
+  "winrah": {
+    "app": "Winrah",
+    "package": "dz.winrah.trainradar",
+    "lang": "ar",
+    "voice": "ar-DZ-AminaNeural",
+    "accent": [235, 158, 63],
+    "scenes": [
+      { "art": "station", "ar": "سبعة صباحاً. محطة مزدحمة، والقطار تأخر.", "en": "7 AM. A crowded station. The train is late." },
+      { "art": "board", "ar": "لوحة المحطة مطفية. ما نعرفش وين راه القطار.", "en": "The station board is dead. No idea where the train is." },
+      { "art": "sad", "ar": "طلع القطار وسبقني بثانية. ضاع يوم كامل.", "en": "It left one second early. A whole day gone." },
+      { "art": "phone", "ar": "صاحبي نصحني بتطبيق يعطي المواعيد الحقيقية وينبّه قبل المحطة.", "en": "A friend gave me an app with real times and stop alerts." },
+      { "art": "calm", "ar": "توا نعرف متى نخرج، ونوصل في وقته. بلا ضغط.", "en": "Now I know when to leave and I arrive on time. No stress." },
+      { "art": "qr", "ar": "وين راه تران — مجاني على Android، الجزائر فقط.", "en": "Winrah - free on Android, Algeria only." }
+    ]
+  },
+  "phonefortress": {
+    "app": "Phone Fortress",
+    "package": "com.toufikbendjeddah.phonefortress",
+    "lang": "en",
+    "voice": "en-US-AriaNeural",
+    "accent": [86, 168, 140],
+    "scenes": [
+      { "art": "phone", "en": "3 AM. Someone picked up my phone while I was asleep.", "ar": "٣ صباحاً. واحد رفع تليفوني وأنا نايم." },
+      { "art": "board", "en": "No alarm. No photo. No idea who it was.", "ar": "بلا إنذار. بلا صورة. ما نعرفش شكون." },
+      { "art": "sad", "en": "Everything I had on that phone was open to a stranger.", "ar": "كل شيء في التليفون كان مفتوح لواحد غريب." },
+      { "art": "calm", "en": "Now a pickup alarm fires and the front camera saves a photo before unlock.", "ar": "توا يطلع إنذار، والكاميرا الأمامية تحفظ صورة قبل فتح القفل." },
+      { "art": "calm", "en": "One setting. Sleep without wondering.", "ar": "إعداد واحد، ونرقد بلا وسواس." },
+      { "art": "qr", "en": "Phone Fortress - free on Android.", "ar": "فون فورترس — مجاني على Android." }
+    ]
+  },
+  "pulse": {
+    "app": "Pulse",
+    "package": "com.nabd.journal",
+    "lang": "en",
+    "voice": "en-US-AriaNeural",
+    "accent": [196, 98, 60],
+    "scenes": [
+      { "art": "sad", "en": "I rated the day 2 out of 10 and closed the app.", "ar": "قيّمت نهاري ٢ من ١٠ وسدّيت التطبيق." },
+      { "art": "board", "en": "Two weeks later the graph said: you are getting worse.", "ar": "بعد أسبوعين، الرسم قال لي: راك تزيد تسوء." },
+      { "art": "sad", "en": "A number with no reason is not a diagnosis. It is noise.", "ar": "رقم بلا سبب ماشي تشخيص، هو غير ضجيج." },
+      { "art": "phone", "en": "So I started logging energy next to mood, plus one line of context.", "ar": "بديت نسجّل الطاقة مع المزاج، وزيد سطر واحد للسياق." },
+      { "art": "calm", "en": "The 2 out of 10 was always at 9 PM after work. Now I can see it.", "ar": "الـ٢ من ١٠ كان دائماً ٩ ليلاً بعد الخدمة. توا نشوفها." },
+      { "art": "qr", "en": "Pulse - free on Android, no account.", "ar": "بَلس — مجاني على Android، بلا حساب." }
+    ]
+  },
+  "privatediary": {
+    "app": "Private Diary",
+    "package": "com.app.imanotediary",
+    "lang": "en",
+    "voice": "en-US-AriaNeural",
+    "accent": [120, 140, 200],
+    "scenes": [
+      { "art": "phone", "en": "I wrote every night for three months. Then the phone broke.", "ar": "كتبت كل ليلة ثلاثة أشهر. من بعد تلف التليفون." },
+      { "art": "sad", "en": "No backup. Three months of my own life, gone.", "ar": "بلا نسخة احتياطية. ثلاثة أشهر من حياتي، ضاعت." },
+      { "art": "board", "en": "I thought a diary app was just a text box.", "ar": "كنت نظن تطبيق مذكرة هو غير مربع كتابة." },
+      { "art": "phone", "en": "Now: offline entries, PIN lock, PDF export, one backup file outside the phone.", "ar": "توا: كتابة بلا إنترنت، قفل PIN، تصدير PDF، وملف نسخة احتياطية خارج التليفون." },
+      { "art": "calm", "en": "Write daily. Back up weekly. That is the whole system.", "ar": "اكتب كل يوم. خذ نسخة كل أسبوع. هذا هو النظام كامل." },
+      { "art": "qr", "en": "Private Diary - free on Android, no account.", "ar": "برايفت دايري — مجاني على Android، بلا حساب." }
+    ]
+  },
+  "trailmark": {
+    "app": "Trailmark",
+    "package": "dev.toufik.trailmark",
+    "lang": "en",
+    "voice": "en-US-AriaNeural",
+    "accent": [120, 170, 110],
+    "scenes": [
+      { "art": "station", "en": "Two hours into the trail, the signal bar disappeared.", "ar": "بعد ساعتين في المسار، الشبكة راحت." },
+      { "art": "board", "en": "The map stopped loading. Every path looked the same.", "ar": "الخريطة حبست. كل الدروب ولّت كيف كيف." },
+      { "art": "sad", "en": "I walked back the wrong way for forty minutes.", "ar": "رجعت في الطريق الغالط أربعين دقيقة." },
+      { "art": "phone", "en": "Now the map and my GPX track are downloaded before I leave.", "ar": "توا ننزّل الخريطة ومسار GPX قبل ما نخرج." },
+      { "art": "calm", "en": "No signal needed. Just the trail and me.", "ar": "بلا شبكة. غير المسار وأنا." },
+      { "art": "qr", "en": "Trailmark - offline maps for Android.", "ar": "تريلمارك — خرائط بلا إنترنت على Android." }
+    ]
+  },
+  "companion": {
+    "app": "Companion: Breeder Records",
+    "package": "com.toufikben.ledger",
+    "lang": "en",
+    "voice": "en-US-AriaNeural",
+    "accent": [180, 140, 90],
+    "scenes": [
+      { "art": "sad", "en": "Whelping night. Four puppies. A notebook and a dying phone light.", "ar": "ليلة ولادة. أربعة جراء. كرّاس وضوء تليفون ضعيف." },
+      { "art": "board", "en": "By morning the weights were smudged and I had no idea who was who.", "ar": "في الصباح، الأوزان تلخبطت وما عرفتش شكون شكون." },
+      { "art": "sad", "en": "Buyers ask for records months later. Guessing is not an answer.", "ar": "المشترين يسألو على السجلات بعد شهور. التخمين ماشي جواب." },
+      { "art": "phone", "en": "Now every weight, every mating, every puppy card lives in one place.", "ar": "توا كل وزن، كل تزويج، وكل بطاقة جرو في مكان واحد." },
+      { "art": "calm", "en": "One tap exports the whole litter history.", "ar": "نقرة واحدة تصدّر تاريخ الدفعة كامل." },
+      { "art": "qr", "en": "Companion: Breeder Records - free on Android.", "ar": "كومبانيون — سجلات المربّي، مجاني على Android." }
+    ]
+  }
+}

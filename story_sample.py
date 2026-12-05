@@ -11,6 +11,7 @@ Fixes vs v1:
 Output: out/story_sample.mp4 (1080x1920 H.264 + AAC)
 """
 import os
+import re
 import subprocess
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
@@ -73,6 +74,13 @@ def _arabic_candidates():
                 found.append(p)
     except Exception:
         pass
+    # Windows / dev-machine fonts (no fc-list there); layout can still be
+    # pre-checked locally even though shaping needs raqm on the runner.
+    for win in ("C:/Windows/Fonts/segoeui.ttf",
+                "C:/Windows/Fonts/trado.ttf",
+                "C:/Windows/Fonts/arial.ttf"):
+        if os.path.exists(win):
+            found.append(win)
     preferred = []
     for kw in ("NotoSansArabic-Regular", "NotoNaskhArabic-Regular",
                "NotoKufiArabic-Regular", "NotoSansArabicUI", "Amiri-Regular",
@@ -85,6 +93,7 @@ def _arabic_candidates():
             preferred.append(p)
     fallback = [
         "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "C:/Windows/Fonts/segoeui.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     ]
     return preferred + [p for p in fallback if p not in preferred]
@@ -99,6 +108,9 @@ if not os.path.exists(LAT_FONT_PATH):
 print("raqm:", HAS_RAQM, "| arabic font:", AR_FONT_PATH)
 print("latin font:", LAT_FONT_PATH)
 
+AR_FONT = ImageFont.truetype(AR_FONT_PATH, 58)
+LAT_FONT = ImageFont.truetype(LAT_FONT_PATH, 33)
+
 
 def _shape_fallback(s):
     if not arabic_reshaper:
@@ -106,30 +118,71 @@ def _shape_fallback(s):
     return get_display(arabic_reshaper.reshape(s))
 
 
-def measure(draw, text, font, rtl):
-    if rtl and HAS_RAQM:
-        return draw.textlength(text, font=font, direction="rtl", language="ar")
-    if rtl:
-        return draw.textlength(_shape_fallback(text), font=font)
-    return draw.textlength(text, font=font)
+LATIN_RE = re.compile(r"[A-Za-z0-9@#&%$]")
 
 
-def draw_line(draw, xy, text, font, fill, rtl):
-    if rtl and HAS_RAQM:
-        draw.text(xy, text, font=font, fill=fill, anchor="mm",
-                  direction="rtl", language="ar")
-    elif rtl:
-        draw.text(xy, _shape_fallback(text), font=font, fill=fill, anchor="mm")
-    else:
-        draw.text(xy, text, font=font, fill=fill, anchor="mm")
+def split_runs(text):
+    """Split a line into [(chunk, is_arabic)] preserving order.
+
+    Needed because the Arabic font (Noto Sans Arabic) has no Latin glyphs:
+    drawing "Android" with it produces tofu boxes.
+    """
+    runs = []
+    for word in text.split(" "):
+        is_ar = not LATIN_RE.search(word)
+        if runs and runs[-1][1] == is_ar:
+            runs[-1][0] += " " + word
+        else:
+            runs.append([word, is_ar])
+    return [(t, a) for t, a in runs]
 
 
-def wrap(draw, text, font, maxw, rtl):
+def _seg_width(draw, text, is_ar):
+    if is_ar:
+        if HAS_RAQM:
+            return draw.textlength(text, font=AR_FONT, direction="rtl",
+                                   language="ar")
+        return draw.textlength(_shape_fallback(text), font=AR_FONT)
+    return draw.textlength(text, font=LAT_FONT)
+
+
+def line_width(draw, text):
+    return sum(_seg_width(draw, t, a) for t, a in split_runs(text))
+
+
+def draw_mixed(draw, y, text, fill, anchor_right=None):
+    """Draw one line, mixing Arabic (AR_FONT) and Latin (LAT_FONT).
+
+    Rendered right-to-left from a starting x, since the Arabic line is the
+    logical-first segment and belongs on the right edge.
+    """
+    segs = split_runs(text)
+    total = sum(_seg_width(draw, t, a) for t, a in segs)
+    x = (anchor_right if anchor_right is not None else W // 2 + total / 2)
+    for chunk, is_ar in segs:
+        w = _seg_width(draw, chunk, is_ar)
+        if is_ar:
+            if HAS_RAQM:
+                draw.text((x, y), chunk, font=AR_FONT, fill=fill,
+                          anchor="rm", direction="rtl", language="ar")
+            else:
+                draw.text((x, y), _shape_fallback(chunk), font=AR_FONT,
+                          fill=fill, anchor="rm")
+        else:
+            draw.text((x, y), chunk, font=LAT_FONT, fill=fill, anchor="rm")
+        x -= w
+
+
+def draw_plain(draw, y, text, fill):
+    draw.text((W // 2, y), text, font=LAT_FONT, fill=fill, anchor="mm")
+
+
+def wrap(draw, text, maxw, rtl):
     words = text.split()
     lines, cur = [], ""
     for w in words:
         test = (cur + " " + w).strip()
-        if measure(draw, test, font, rtl) <= maxw or not cur:
+        if line_width(draw, test) <= maxw or not cur:
             cur = test
         else:
             lines.append(cur)
@@ -241,30 +294,29 @@ ART = {"station": art_station, "board": art_board, "sad": art_sad,
        "phone": art_phone, "calm": art_calm}
 
 
-def art_qr(d, img, qr):
-    card = (W - 620) // 2
-    d.rounded_rectangle([card - 34, 690, card + 654, 1384], 34, fill=CREAM)
-    d.paste_image = None
-    img.paste(qr.resize((560, 560)), (card + 22, 724))
+def art_qr(img, qr):
+    card = (W - 600) // 2
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([card - 34, 620, card + 634, 1314], 34, fill=CREAM)
+    img.paste(qr.resize((540, 540)), (card + 20, 654))
 
 
 def draw_caption(img, scene, idx, total):
     d = ImageDraw.Draw(img)
-    ar_f = ImageFont.truetype(AR_FONT_PATH, 60)
-    en_f = ImageFont.truetype(LAT_FONT_PATH, 34)
 
-    ar_lines = wrap(d, scene["ar"], ar_f, W - 190, True)
-    en_lines = wrap(d, scene["en"], en_f, W - 210, False)
+    ar_lines = wrap(d, scene["ar"], W - 190, True)
+    en_lines = wrap(d, scene["en"], W - 210, False)
 
-    # anchor block bottom at y=1630 (above TikTok UI), grow upwards
-    y_en = 1618
+    # anchor block bottom at y=1520 (TikTok's caption bar + action rail
+    # cover roughly the bottom fifth of a 1920px frame)
+    y_en = 1524
     for line in reversed(en_lines[-2:]):
-        draw_line(d, (W // 2, y_en), line, en_f, MUTED, False)
-        y_en -= 46
-    y_ar = y_en - 26
+        draw_plain(d, y_en, line, MUTED)
+        y_en -= 44
+    y_ar = y_en - 30
     for line in reversed(ar_lines):
-        draw_line(d, (W // 2, y_ar), line, ar_f, CREAM, True)
-        y_ar -= 76
+        draw_mixed(d, y_ar, line, CREAM, anchor_right=W - 95)
+        y_ar -= 74
 
     # scene progress dots at top
     dot_y = 150
@@ -284,20 +336,21 @@ def build_frame(scene, qr_img, idx, total, path):
     img = bg_card()
     d = ImageDraw.Draw(img)
     if scene["art"] == "qr":
-        art_qr(d, img, qr_img)
+        art_qr(img, qr_img)
     else:
         ART[scene["art"]](d)
     draw_caption(img, scene, idx, total)
     img.save(path)
 
 
-def tts(text, path):
+def tts(text, path, voice=VOICE):
+    lang = "ar" if voice.startswith("ar") else "en"
     try:
         import asyncio
         import edge_tts
 
         async def go():
-            await edge_tts.Communicate(text, VOICE, rate="+4%").save(path)
+            await edge_tts.Communicate(text, voice, rate="+4%").save(path)
 
         asyncio.run(go())
         if os.path.getsize(path) > 1200:
@@ -305,7 +358,7 @@ def tts(text, path):
     except Exception as e:
         print("edge-tts failed:", e)
     from gtts import gTTS
-    gTTS(text=text, lang="ar").save(path)
+    gTTS(text=text, lang=lang).save(path)
 
 
 def dur(path):
@@ -315,19 +368,26 @@ def dur(path):
     return float(out.strip())
 
 
-def main():
-    os.makedirs("out", exist_ok=True)
+def build_app(key, cfg):
+    """Build one app's story video. Returns output path."""
     import qrcode
-    qr_img = qrcode.make(PLAY).convert("RGB")
+
+    outdir = os.path.join("out", key)
+    os.makedirs(outdir, exist_ok=True)
+
+    play = f"https://play.google.com/store/apps/details?id={cfg['package']}"
+    qr_img = qrcode.make(play).convert("RGB")
+    voice = cfg.get("voice", VOICE)
+    scenes = cfg["scenes"]
+    total = len(scenes)
 
     segs = []
-    total = len(SCENES)
-    for i, scene in enumerate(SCENES):
-        png = f"out/f{i}.png"
-        mp3 = f"out/s{i}.mp3"
-        mp4 = f"out/seg{i}.mp4"
+    for i, scene in enumerate(scenes):
+        png = os.path.join(outdir, f"f{i}.png")
+        mp3 = os.path.join(outdir, f"s{i}.mp3")
+        mp4 = os.path.join(outdir, f"seg{i}.mp4")
         build_frame(scene, qr_img, i, total, png)
-        tts(scene["ar"], mp3)
+        tts(scene["ar"], mp3, voice)
         d = max(3.4, dur(mp3) + 0.7)
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", png, "-i", mp3,
@@ -337,17 +397,73 @@ def main():
              "-vf", "scale=1080:1920,fade=t=in:st=0:d=0.28",
              mp4], check=True)
         segs.append(mp4)
-        print("scene", i, "ok", round(d, 2), "s")
+        print(f"[{key}] scene {i} ok {round(d, 2)}s")
 
-    with open("out/list.txt", "w") as fh:
+    lst = os.path.join(outdir, "list.txt")
+    with open(lst, "w") as fh:
         for s in segs:
             fh.write(f"file '{os.path.basename(s)}'\n")
+    outfile = os.path.join(outdir, "story.mp4")
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
-         "-i", "out/list.txt", "-c", "copy",
-         "-movflags", "+faststart", "out/story_sample.mp4"], check=True)
-    print("DONE", os.path.getsize("out/story_sample.mp4"),
-          round(dur("out/story_sample.mp4"), 2), "s")
+         "-i", lst, "-c", "copy", "-movflags", "+faststart", outfile],
+        check=True)
+    print(f"DONE {outfile}", os.path.getsize(outfile),
+          round(dur(outfile), 2), "s")
+    return outfile
+
+
+def main():
+    import argparse
+    import json
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="stories.json")
+    ap.add_argument("--app", default="all",
+                    help="app key from stories.json, or 'all', or 'sample'")
+    args = ap.parse_args()
+
+    os.makedirs("out", exist_ok=True)
+
+    if args.app == "sample":
+        # legacy single-story mode (Winrah, defined inline above)
+        import qrcode
+        qr_img = qrcode.make(PLAY).convert("RGB")
+        segs = []
+        total = len(SCENES)
+        for i, scene in enumerate(SCENES):
+            png, mp3, mp4 = f"out/f{i}.png", f"out/s{i}.mp3", f"out/seg{i}.mp4"
+            build_frame(scene, qr_img, i, total, png)
+            tts(scene["ar"], mp3, VOICE)
+            d = max(3.4, dur(mp3) + 0.7)
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", png,
+                 "-i", mp3, "-t", f"{d:.2f}", "-c:v", "libx264",
+                 "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+                 "-r", "25", "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+                 "-shortest", "-vf", "scale=1080:1920,fade=t=in:st=0:d=0.28",
+                 mp4], check=True)
+            segs.append(mp4)
+            print("scene", i, "ok", round(d, 2), "s")
+        with open("out/list.txt", "w") as fh:
+            for s in segs:
+                fh.write(f"file '{os.path.basename(s)}'\n")
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
+             "-i", "out/list.txt", "-c", "copy", "-movflags", "+faststart",
+             "out/story_sample.mp4"], check=True)
+        print("DONE", os.path.getsize("out/story_sample.mp4"),
+              round(dur("out/story_sample.mp4"), 2), "s")
+        return
+
+    with open(args.config, encoding="utf-8") as fh:
+        stories = json.load(fh)
+
+    keys = list(stories) if args.app == "all" else [args.app]
+    for k in keys:
+        if k not in stories:
+            raise SystemExit(f"unknown app '{k}'; have {list(stories)}")
+        build_app(k, stories[k])
 
 
 if __name__ == "__main__":

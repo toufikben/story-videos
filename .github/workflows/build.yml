@@ -2,6 +2,11 @@ name: build-story
 on:
   push:
   workflow_dispatch:
+    inputs:
+      app:
+        description: "App key from stories.json, 'sample', or 'all'"
+        required: false
+        default: "sample"
 
 permissions:
   contents: write
@@ -9,7 +14,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,21 +23,42 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core
+          sudo apt-get install -y ffmpeg fonts-noto-core libraqm0
           pip install pillow edge-tts gTTS arabic-reshaper python-bidi qrcode
-      - name: Build sample
-        run: python story_sample.py
+      - name: Verify Arabic shaping support
+        run: |
+          python - <<'PY'
+          from PIL import features
+          print("raqm:", features.check("raqm"))
+          assert features.check("raqm"), "libraqm missing - Arabic will break"
+          PY
+      - name: Build
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            APP="${{ github.event.inputs.app }}"
+          else
+            APP="sample"
+          fi
+          echo "building: $APP"
+          python story_sample.py --app "$APP"
       - name: Publish to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ls -la out/
-          gh release delete sample-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create sample-latest out/story_sample.mp4 \
-            --title "Story video sample" \
-            --notes "Auto-built sample: $(date -u +%FT%TZ) · commit ${{ github.sha }}"
+          ls -laR out/*.mp4 out/*/story.mp4 2>/dev/null || ls -laR out
+          TAG="samples"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          FILES=$(find out -name 'story*.mp4' -o -name 'story.mp4' | tr '\n' ' ')
+          echo "publishing: $FILES"
+          gh release create "$TAG" $FILES \
+            --title "Story video samples" \
+            --notes "Built $(date -u +%FT%TZ) · commit ${{ github.sha }} · app=$APP"
       - name: Summary
         run: |
-          echo "### Sample ready" >> $GITHUB_STEP_SUMMARY
-          echo "https://github.com/${{ github.repository }}/releases/tag/sample-latest" >> $GITHUB_STEP_SUMMARY
-          ffprobe -v error -show_entries format=duration,size -of default=nw=1 out/story_sample.mp4 >> $GITHUB_STEP_SUMMARY
+          {
+            echo "### Story videos ready"
+            echo "https://github.com/${{ github.repository }}/releases/tag/samples"
+            find out -name '*.mp4' -exec ffprobe -v error \
+              -show_entries format=filename,duration,size \
+              -of csv=p=0 {} \;
+          } >> $GITHUB_STEP_SUMMARY
