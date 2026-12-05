@@ -2,6 +2,10 @@ name: build-story
 on:
   push:
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +22,17 @@ jobs:
           pip install pillow edge-tts gTTS arabic-reshaper python-bidi qrcode
       - name: Build sample
         run: python story_sample.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: story-sample
-          path: out/story_sample.mp4
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out/
+          gh release delete sample-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create sample-latest out/story_sample.mp4 \
+            --title "Story video sample" \
+            --notes "Auto-built sample: $(date -u +%FT%TZ) · commit ${{ github.sha }}"
+      - name: Summary
+        run: |
+          echo "### Sample ready" >> $GITHUB_STEP_SUMMARY
+          echo "https://github.com/${{ github.repository }}/releases/tag/sample-latest" >> $GITHUB_STEP_SUMMARY
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 out/story_sample.mp4 >> $GITHUB_STEP_SUMMARY
