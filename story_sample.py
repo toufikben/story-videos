@@ -404,6 +404,7 @@ def build_app(key, cfg):
     voice = cfg.get("voice", VOICE)
     scenes = cfg["scenes"]
     total = len(scenes)
+    lang = cfg.get("lang", "ar")
 
     segs = []
     for i, scene in enumerate(scenes):
@@ -411,7 +412,9 @@ def build_app(key, cfg):
         mp3 = os.path.join(outdir, f"s{i}.mp3")
         mp4 = os.path.join(outdir, f"seg{i}.mp4")
         build_frame(scene, qr_img, i, total, png)
-        tts(scene["ar"], mp3, voice)
+        # voice the language the story is in; scene keeps both ar + en fields
+        narr = scene.get(lang) or scene.get("ar") or scene.get("en") or ""
+        tts(narr, mp3, voice)
         d = max(3.4, dur(mp3) + 0.7)
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", png, "-i", mp3,
