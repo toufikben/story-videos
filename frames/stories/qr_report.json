@@ -1,0 +1,38 @@
+{
+  "winrah": {
+    "duration_s": 36.26,
+    "qr": "https://play.google.com/store/apps/details?id=dz.winrah.trainradar",
+    "expected": "dz.winrah.trainradar",
+    "match": true
+  },
+  "phonefortress": {
+    "duration_s": 26.23,
+    "qr": "https://play.google.com/store/apps/details?id=com.toufikbendjeddah.phonefortress",
+    "expected": "com.toufikbendjeddah.phonefortress",
+    "match": true
+  },
+  "pulse": {
+    "duration_s": 26.66,
+    "qr": "https://play.google.com/store/apps/details?id=com.nabd.journal",
+    "expected": "com.nabd.journal",
+    "match": true
+  },
+  "privatediary": {
+    "duration_s": 28.46,
+    "qr": "https://play.google.com/store/apps/details?id=com.app.imanotediary",
+    "expected": "com.app.imanotediary",
+    "match": true
+  },
+  "trailmark": {
+    "duration_s": 23.39,
+    "qr": "https://play.google.com/store/apps/details?id=dev.toufik.trailmark",
+    "expected": "dev.toufik.trailmark",
+    "match": true
+  },
+  "companion": {
+    "duration_s": 27.28,
+    "qr": "https://play.google.com/store/apps/details?id=com.toufikben.ledger",
+    "expected": "com.toufikben.ledger",
+    "match": true
+  }
+}
