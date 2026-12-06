@@ -61,7 +61,8 @@ SCENES = [
 def fetch_image(prompt, path, seed):
     url = ("https://image.pollinations.ai/prompt/"
            + urllib.parse.quote(prompt)
-           + f"?width={IMG_W}&height={IMG_H}&nologo=true&seed={seed}&model=flux")
+           + f"?width={IMG_W}&height={IMG_H}&nologo=true&seed={seed}&model=flux"
+           + "&referrer=story-videos")
     for attempt in range(4):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -155,7 +156,13 @@ def main():
         voice = os.path.join(OUT, f"voice{i}.mp3")
         seg = os.path.join(OUT, f"seg{i}.mp4")
 
-        fetch_image(scene["prompt"], raw, seed=100 + i)
+        asset = os.path.join("assets", f"scene{i}.jpg")
+        if os.path.exists(asset) and os.path.getsize(asset) > 5000:
+            import shutil
+            shutil.copyfile(asset, raw)
+            print("image bundled", asset)
+        else:
+            fetch_image(scene["prompt"], raw, seed=100 + i)
         im = Image.open(raw).convert("RGB")
         im = im.crop((0, 0, im.width, int(im.height * 0.955)))  # drop watermark
         im.save(frame)
