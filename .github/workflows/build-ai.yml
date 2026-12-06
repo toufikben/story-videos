@@ -28,13 +28,28 @@ jobs:
           PY
       - name: Build one AI story video (Winrah)
         run: python ai_story.py
+      - name: Verify QR on last frame (cloud)
+        run: |
+          pip install opencv-python-headless
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 ai_out/winrah_ai_story.mp4)
+          START=$(python3 -c "print(max(0, float('$DUR') - 2))")
+          ffmpeg -v error -y -ss "$START" -i ai_out/winrah_ai_story.mp4 -frames:v 1 ai_out/last.jpg
+          ffmpeg -v error -y -ss 10 -i ai_out/winrah_ai_story.mp4 -frames:v 1 ai_out/mid.jpg
+          python3 - <<'PY'
+          import cv2
+          img = cv2.imread("ai_out/last.jpg")
+          val, _, _ = cv2.QRCodeDetector().detectAndDecode(img)
+          print("QR decoded:", val)
+          assert "dz.winrah.trainradar" in (val or ""), "QR MISMATCH"
+          print("QR OK -> dz.winrah.trainradar")
+          PY
       - name: Publish to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ai-sample"
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" ai_out/winrah_ai_story.mp4 \
+          gh release create "$TAG" ai_out/winrah_ai_story.mp4 ai_out/last.jpg ai_out/mid.jpg \
             --title "AI story sample - Winrah" \
             --notes "AI images (Pollinations) + real Google Arabic voice. Built $(date -u +%FT%TZ) · ${{ github.sha }}"
       - name: Summary
