@@ -26,9 +26,10 @@ SCENES = [
          ar="سبعة صباحاً. محطة مزدحمة، والقطار تأخر.",
          en="7 AM. A crowded station. The train is late.",
          prompt=("Photorealistic cinematic photo of a crowded train station platform in "
-                 "Algeria at 7am, commuters waiting, warm morning light through the roof, "
-                 "documentary style, shallow depth of field, vertical 9:16 composition, "
-                 "no text, no logos")),
+                 "Algeria at 7am, a bearded man in his thirties wearing a dark jacket "
+                 "stands in the foreground looking up, commuters waiting behind him, "
+                 "warm morning light through the glass roof, documentary style, "
+                 "shallow depth of field, vertical 9:16 composition, no text, no logos")),
     dict(art="board",
          ar="لوحة المحطة مطفية. ما نعرفش وين راه القطار.",
          en="The station board is dead. No idea where the train is.",

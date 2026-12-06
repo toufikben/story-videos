@@ -1,0 +1,35 @@
+name: fetch-assets
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core libraqm0
+          pip install pillow arabic-reshaper python-bidi
+      - name: Fetch missing scene images (Pollinations, patient retries)
+        run: python fetch_assets.py
+      - name: Commit fetched assets back to repo
+        run: |
+          ls -la assets/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "Fetch scene assets via Actions [skip ci]"
+            git push
+          fi
