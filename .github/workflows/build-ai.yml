@@ -1,0 +1,47 @@
+name: build-ai-story
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core libraqm0
+          pip install pillow edge-tts arabic-reshaper python-bidi qrcode
+      - name: Verify Arabic shaping
+        run: |
+          python - <<'PY'
+          from PIL import features
+          assert features.check("raqm"), "libraqm missing - Arabic will break"
+          print("raqm ok")
+          PY
+      - name: Build one AI story video (Winrah)
+        run: python ai_story.py
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ai-sample"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" ai_out/winrah_ai_story.mp4 \
+            --title "AI story sample - Winrah" \
+            --notes "AI images (Pollinations) + real Google Arabic voice. Built $(date -u +%FT%TZ) · ${{ github.sha }}"
+      - name: Summary
+        run: |
+          {
+            echo "### AI story sample ready"
+            echo "https://github.com/${{ github.repository }}/releases/tag/ai-sample"
+            ffprobe -v error -show_entries format=duration,size \
+              -of default=nw=1 ai_out/winrah_ai_story.mp4
+          } >> $GITHUB_STEP_SUMMARY
